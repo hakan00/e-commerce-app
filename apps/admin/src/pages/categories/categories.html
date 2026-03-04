@@ -1,0 +1,42 @@
+<app-blank
+    pageTitle="Categories"
+    [breadcrumbs]="[{title: 'Categories', url: 'categories', icon:'category'}]" />
+
+<flexi-grid
+[data]="data()"
+[loading]="loading()"
+language="en"
+[showCaption]="true"
+captionTitle="Categories"
+[showExportExcelBtn]="true"
+exportExcelFileName="categories"
+(onRefresh)="result.reload()"
+>
+    <ng-template flexiGridCaptionCommandTemplate>
+        <flexi-button
+            routerLink="/categories/create"
+            btnIcon="add"
+            btnColor="primary"
+            title="Add"
+            flexiTooltip />
+    </ng-template>
+
+    <flexi-grid-column field="name" title="Category Name" />
+    <flexi-grid-column field="url" title="Category URL" />
+
+    <ng-template flexiGridColumnCommandTemplate let-item>
+        <flexi-button
+            [routerLink]="['/','categories','edit',item.id]"
+            btnIcon="edit"
+            btnColor="info"
+            title="Update"
+            flexiTooltip />
+        <flexi-button
+           (click)="delete(item.id)"
+           btnIcon="delete"
+           btnColor="danger"
+           title="Delete"
+           flexiTooltip
+         />
+    </ng-template>
+</flexi-grid>

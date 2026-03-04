@@ -1,0 +1,128 @@
+ <section class="orders-section">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="header-content">
+                    <h1><i class="fas fa-box"></i> My Orders</h1>
+                    <p>You can track all your orders here</p>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">{{totalCount()}}</span>
+                        <span class="stat-label">Total Orders</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">{{waitingCount()}}</span>
+                        <span class="stat-label">Pending</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">{{completedCount()}}</span>
+                        <span class="stat-label">Completed</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter and Search -->
+            <div class="orders-controls">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search order no or product name...">
+                </div>
+                <div class="filter-controls">
+                    <select class="filter-select" id="statusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="pending">Preparing</option>
+                        <option value="shipped">Shipped</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <select class="filter-select" id="timeFilter">
+                        <option value="">All Time</option>
+                        <option value="week">Last 1 Week</option>
+                        <option value="month">Last 1 Month</option>
+                        <option value="3months">Last 3 Months</option>
+                        <option value="year">Last 1 Year</option>
+                    </select>
+                    <button class="filter-btn">
+                        <i class="fas fa-filter"></i>
+                        Filter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Orders List -->
+            <div class="orders-list">
+                @for(val of data(); track val.id){
+                    <div class="order-card" data-status="pending">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <h3>Order #{{val.orderNumber}}</h3>
+                                <span class="order-date">{{val.date | date:'dd MMMM yyyy HH:mm'}}</span>
+                            </div>
+                            <div class="order-status">
+                                @if(val.status === 'Preparing'){
+                                    <span class="status-badge pending">
+                                        <i class="fas fa-clock"></i>
+                                        {{val.status}}
+                                    </span>
+                                }@else if(val.status === 'Shipped'){
+                                    <span class="status-badge shipped">
+                                        <i class="fas fa-truck"></i>
+                                        {{val.status}}
+                                    </span>
+                                }@else if(val.status === 'Delivered'){
+                                    <span class="status-badge delivered">
+                                        <i class="fas fa-check-circle"></i>
+                                        {{val.status}}
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="order-items">
+                            @for(d of val.baskets; track d.id){
+                                <div class="order-item">
+                                    <img [src]="d.productImageUrl" [alt]="d.productName">
+                                    <div class="item-details">
+                                        <h4>{{d.productName}}</h4>
+                                        <span class="quantity">Qty: {{d.quantity}}</span>
+                                    </div>
+                                    <span class="item-price">
+                                        {{(d.quantity * d.productPrice) | trCurrency:'₺':false}}
+                                    </span>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="order-footer">
+                            <div class="order-total">
+                                <span>Total: <strong>{{(total()) | trCurrency:'₺':false}}</strong></span>
+                            </div>
+                            <div class="order-actions">
+                                <button class="btn-secondary">
+                                    <i class="fas fa-eye"></i>
+                                    Details
+                                </button>
+                                @if(val.status === 'Shipped'){
+                                    <button class="btn-primary">
+                                        <i class="fas fa-truck"></i>
+                                        Track Shipment
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if(limit() < totalCount()){
+                    <!-- Load More Button -->
+                    <div class="load-more">
+                        <button class="load-more-btn" (click)="showMore()">
+                            <i class="fas fa-plus"></i>
+                            Load More Orders
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>

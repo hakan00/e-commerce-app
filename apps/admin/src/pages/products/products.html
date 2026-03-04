@@ -1,0 +1,40 @@
+<app-blank pageTitle="Products" [breadcrumbs]="[{title: 'Products', url: '/products', icon: 'deployed_code'}]" />
+<flexi-grid
+    [data]="data()"
+    [loading]="loading()"
+    [showCaption]="true"
+    captionTitle="Product List"
+    [showExportExcelBtn]="true"
+    language="en"
+    exportExcelFileName="products"
+    (onRefresh)="result.reload()"
+>
+    <ng-template flexiGridCaptionCommandTemplate>
+        <flexi-button
+            routerLink="/products/create"
+            btnIcon="add"
+            btnColor="primary"
+            title="Add Product"
+            flexiTooltip />
+    </ng-template>
+
+    <flexi-grid-column field="imageUrl" title="Product Image" textAlign="center" [filterable]="false" width="70px">
+        <ng-template flexiGridCellTemplate let-item>
+            <img [src]="item.imageUrl" width="70" height="70" style="object-fit: contain;" />
+        </ng-template>
+    </flexi-grid-column>
+    <flexi-grid-column field="name" title="Product Name" />
+    <flexi-grid-column field="categoryName" title="Category Name" filterType="select" [filterData]="categoryFilter()" />
+    <flexi-grid-column field="price" title="Unit Price" filterType="number" textAlign="right" format="c" symbol="₺" />
+    <flexi-grid-column field="stock" title="Stock Quantity" filterType="number" textAlign="right" />
+
+    <ng-template flexiGridColumnCommandTemplate let-item>
+        <flexi-button
+            [routerLink]="['/','products','edit', item.id]"
+            btnIcon="edit" btnColor="info"
+            btnSize="small"
+            title="Update"
+            flexiTooltip />
+        <flexi-button (click)="delete(item.id)" btnIcon="delete" btnColor="danger" btnSize="small" title="Delete" flexiTooltip />
+    </ng-template>
+</flexi-grid>

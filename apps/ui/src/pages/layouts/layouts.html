@@ -1,0 +1,73 @@
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="nav-logo" routerLink="/" style="cursor: pointer;">
+            <h2>E-Commerce App</h2>
+        </div>
+        <ul class="nav-menu">
+            @for(val of data(); track val.id){
+                <li>
+                    <a [routerLink]="['/','products',val.url]" class="nav-link">{{val.name}}</a>
+                </li>
+            }
+        </ul>
+        <div class="nav-icons">
+            @if(user()){
+                <i routerLink="/orders" class="fas fa-truck-ramp-box cursor"></i>
+                <div routerLink="/baskets" class="cursor" style="position: relative;">
+                    <i class="fas fa-shopping-cart"></i>
+                    @if(basketCount() > 0){
+                        <div class="basket-count">{{basketCount()}}</div>
+                    }
+                </div>
+                <i class="fas fa-power-off" (click)="logout()" title="Sign Out"></i>
+            }@else {
+                <i class="fas fa-user" routerLink="/auth/login" title="Sign In"></i>
+            }
+        </div>
+    </div>
+</nav>
+
+<router-outlet />
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>E-Commerce App</h3>
+                <p>Experience the power of technology</p>
+            </div>
+            <div class="footer-section">
+                <h4>Categories</h4>
+                <ul>
+                    <li><a href="#">Phone</a></li>
+                    <li><a href="#">Laptop</a></li>
+                    <li><a href="#">Tablet</a></li>
+                    <li><a href="#">Accessories</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Customer Service</h4>
+                <ul>
+                    <li><a href="#">Contact</a></li>
+                    <li><a href="#">Track Shipment</a></li>
+                    <li><a href="#">Returns & Exchanges</a></li>
+                    <li><a href="#">SSS</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Follow Us</h4>
+                <div class="social-icons">
+                    <i class="fab fa-facebook"></i>
+                    <i class="fab fa-twitter"></i>
+                    <i class="fab fa-instagram"></i>
+                    <i class="fab fa-youtube"></i>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 E-Commerce App. All rights reserved.</p>
+        </div>
+    </div>
+</footer>

@@ -1,0 +1,421 @@
+@if(!showSuccessPart()){
+<section class="checkout-section">
+    <div class="container">
+        <!-- Progress Steps -->
+        <div class="progress-bar">
+            <div class="step completed cursor" routerLink="/baskets">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Cart</span>
+            </div>
+            <div class="step active cursor" routerLink="/payment">
+                <i class="fas fa-credit-card"></i>
+                <span>Payment</span>
+            </div>
+            <div class="step">
+                <i class="fas fa-check-circle"></i>
+                <span>Confirmation</span>
+            </div>
+        </div>
+
+        <form #form="ngForm" class="address-form" (ngSubmit)="pay(form)">
+            <div class="checkout-content">
+                <!-- Checkout Form -->
+                <div class="checkout-form">
+                    <!-- Delivery Address -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-map-marker-alt"></i> Delivery Address</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Full Name *</label>
+                                <input type="text" [(ngModel)]="data().fullName" name="fullName" required
+                                    placeholder="Your full name">
+                            </div>
+                            <div class="form-group">
+                                <label>Phone *</label>
+                                <input
+                                  type="tel"
+                                  prefix="+90"
+                                  mask="(000) 000 0000"
+                                  [(ngModel)]="data().phoneNumber"
+                                  name="phoneNumber"
+                                  required
+                                  placeholder="+90(555) 123 4567">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group city-select">
+                                <label>City *</label>
+                                <flexi-select
+                                    [data]="cities()"
+                                    label="il_adi"
+                                    value="il_adi"
+                                    language="tr"
+                                    [(ngModel)]="data().city"
+                                    name="city"
+                                    [required]="true"
+                                    [showValidationErrors]="false"
+                                    (ngModelChange)="setDistricts()"
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label>District *</label>
+                                <flexi-select
+                                    [data]="districts()"
+                                    label="ilce_adi"
+                                    value="ilce_adi"
+                                    language="tr"
+                                    [(ngModel)]="data().district"
+                                    name="district"
+                                    [required]="true"
+                                    [showValidationErrors]="false"
+                                    [disabled]="!data().city"
+                                />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Address *</label>
+                            <textarea [(ngModel)]="data().fullAddress" name="fullAddress" required
+                                placeholder="Neighborhood, street, building no, apartment no">
+                                        </textarea>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-credit-card"></i> Payment Method</h3>
+                        <div class="payment-options">
+                            <div class="payment-option">
+                                <input type="radio" id="credit-card" name="payment" value="credit-card" checked>
+                                <label for="credit-card">
+                                    <i class="fas fa-credit-card"></i>
+                                    <span>Credit/Debit Card</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Credit Card Form -->
+                        <div class="card-form" id="card-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Card Number *</label>
+                                    <input
+                                      type="text"
+                                      [mask]="'0000-0000-0000-0000'"
+                                      [(ngModel)]="data().cartNumber"
+                                      name="cartNumber"
+                                      placeholder="1234 5678 9012 3456"
+                                      maxlength="19">
+                                </div>
+                                <div class="form-group">
+                                    <label>Name on Card *</label>
+                                    <input type="text" [(ngModel)]="data().cartOwnerName" name="cardOwnerName"
+                                        placeholder="AD SOYAD">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Expiry Date *</label>
+                                    <input type="text" [(ngModel)]="data().expiresDate" name="expiresDate"
+                                        placeholder="MM/YY" maxlength="5">
+                                </div>
+                                <div class="form-group">
+                                    <label>CVV *</label>
+                                    <input type="text" [(ngModel)]="data().cvv" name="cvv" placeholder="123"
+                                        maxlength="3">
+                                </div>
+                            </div>
+                            <div class="installment-options">
+                                <label>Installment Options:</label>
+                                <select [(ngModel)]="data().installmentOptions" name="installmentOptions">
+                                    <option value="Single Payment">Single Payment</option>
+                                    <option value="3 Installments">3 Installments</option>
+                                    <option value="6 Installments">6 Installments</option>
+                                    <option value="9 Installments">9 Installments</option>
+                                    <option value="12 Installments">12 Installments</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Agreement -->
+                    <div class="form-section">
+                        <div class="agreements">
+                            <div class="agreement-item">
+                                <input type="checkbox" id="terms" [(ngModel)]="term" name="term" required>
+                                <label for="terms">
+                                    <a href="#">Terms of Use</a> and I have read and accept them *
+                                </label>
+                            </div>
+                            <div class="agreement-item">
+                                <input type="checkbox" id="privacy">
+                                <label for="privacy">
+                                    I consent to processing of my personal data
+                                </label>
+                            </div>
+                            <div class="agreement-item">
+                                <input type="checkbox" id="marketing">
+                                <label for="marketing">
+                                    I want to receive campaign and announcement emails
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="checkout-summary">
+                    <div class="summary-card">
+                        <h3>Order Summary</h3>
+
+                        <!-- Order Items -->
+                        <div class="order-items">
+                            @for(val of baskets(); track val.id){
+                            <div class="order-item">
+                                <img [src]="val.productImageUrl">
+                                <div class="item-info">
+                                    <h4>{{val.productName}}</h4>
+                                    <span>{{val.quantity}} pcs</span>
+                                </div>
+                                <span class="item-total">
+                                    {{(val.productPrice * val.quantity) | trCurrency:'₺':false }}
+                                </span>
+                            </div>
+                            }
+                        </div>
+
+                        <hr>
+
+                        <div class="summary-row">
+                            <span>Subtotal:</span>
+                            <span>{{total() | trCurrency:'₺':false}}</span>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Shipping:</span>
+                            <span class="free">Free</span>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>VAT (18%):</span>
+                            <span>{{vat() | trCurrency:'₺':false}}</span>
+                        </div>
+
+                        <hr>
+
+                        <div class="summary-row total">
+                            <span>Total:</span>
+                            <span>{{(total() + vat()) | trCurrency:'₺':false}}</span>
+                        </div>
+
+                        <button type="submit" class="complete-order-btn">
+                            <i class="fas fa-lock"></i>
+                            Complete Order
+                        </button>
+
+                        <div class="security-info">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Secure payment with 256-bit SSL</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+}@else {
+<section class="order-section">
+    <div class="container">
+        <!-- Success Message -->
+        <div class="success-message">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h1>Your Order Has Been Created Successfully!</h1>
+            <p>Thank you for your order. Your order details are below.</p>
+        </div>
+
+        <!-- Order Details -->
+        <div class="order-content">
+            <!-- Order Info -->
+            <div class="order-info">
+                <div class="order-header">
+                    <h2>Order Details</h2>
+                    <div class="order-number">
+                        <span>Order No: <strong>#{{data().orderNumber}}</strong></span>
+                        <span>Date: <strong>{{data().date | date:'dd MMMM yyyy HH:mm'}}</strong></span>
+                    </div>
+                </div>
+
+                <!-- Order Status -->
+                <div class="order-status">
+                    <h3><i class="fas fa-truck"></i> Order Status</h3>
+                    <div class="status-timeline">
+                        <div class="status-step completed">
+                            <div class="status-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="status-info">
+                                <h4>Order Received</h4>
+                                <span>{{data().date | date:'dd MMMM yyyy HH:mm'}}</span>
+                            </div>
+                        </div>
+                        <div class="status-step active">
+                            <div class="status-icon">
+                                <i class="fas fa-cog fa-spin"></i>
+                            </div>
+                            <div class="status-info">
+                                <h4>Preparing</h4>
+                                <span>Estimated: 1-2 hours</span>
+                            </div>
+                        </div>
+                        <div class="status-step">
+                            <div class="status-icon">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                            <div class="status-info">
+                                <h4>Shipped</h4>
+                                <span>Estimated: Tomorrow</span>
+                            </div>
+                        </div>
+                        <div class="status-step">
+                            <div class="status-icon">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <div class="status-info">
+                                <h4>Delivered</h4>
+                                <span>Estimated: 2-3 days</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ordered Items -->
+                <div class="ordered-items">
+                    <h3><i class="fas fa-box"></i> Ordered Products</h3>
+                    <div class="items-list">
+                        @for(val of data().baskets; track val.id){
+                            <div class="order-item">
+                                <img [src]="val.productImageUrl" [alt]="val.productName">
+                                <div class="item-details">
+                                    <h4>{{val.productName}}</h4>
+                                    <span class="quantity">Qty: {{val.quantity}}</span>
+                                </div>
+                                <div class="item-price">
+                                    <span>{{(val.quantity * val.productPrice) | trCurrency:'₺':false}}</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Delivery Info -->
+                <div class="delivery-info">
+                    <h3><i class="fas fa-map-marker-alt"></i> Delivery Information</h3>
+                    <div class="delivery-details">
+                        <div class="delivery-address">
+                            <h4>Delivery Address:</h4>
+                            <p>
+                                <strong>{{data().fullName}}</strong><br>
+                                {{data().fullAddress}}<br>
+                                {{data().district}}/{{data().city}}<br>
+                                Phone: {{data().phoneNumber}}
+                            </p>
+                        </div>
+                        <div class="delivery-method">
+                            <h4>Shipping Company:</h4>
+                            <p><strong>Aras Cargo</strong></p>
+                            <p>Tracking Code: <strong>123456789</strong></p>
+                            <button class="track-btn">
+                                <i class="fas fa-search"></i>
+                                Track Shipment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary Sidebar -->
+            <div class="order-summary-sidebar">
+                <div class="summary-card">
+                    <h3>Order Summary</h3>
+
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span>{{total() | trCurrency:'₺':false}}</span>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Shipping:</span>
+                        <span class="free">Free</span>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>VAT (18%):</span>
+                        <span>{{vat() | trCurrency:'₺':false}}</span>
+                    </div>
+
+                    <hr>
+
+                    <div class="summary-row total">
+                        <span>Total:</span>
+                        <span>{{(total() + vat()) | trCurrency:'₺':false}}</span>
+                    </div>
+
+                    <div class="payment-info">
+                        <h4>Payment Information</h4>
+                        <p><i class="fas fa-credit-card"></i> Credit Card</p>
+                        <p>**** **** **** {{data().cartNumber.slice(-4)}}</p>
+                        <p>{{data().installmentOptions}}</p>
+                    </div>
+
+                    <div class="order-actions">
+                        <button class="download-invoice-btn">
+                            <i class="fas fa-download"></i>
+                            Download Invoice
+                        </button>
+                        <button class="print-order-btn">
+                            <i class="fas fa-print"></i>
+                            Print
+                        </button>
+                    </div>
+
+                    <div class="help-section">
+                        <h4>Need help?</h4>
+                        <button class="contact-btn">
+                            <i class="fas fa-headset"></i>
+                            Customer Service
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Next Steps -->
+        <div class="next-steps">
+            <h2>What Happens Next?</h2>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <i class="fas fa-envelope"></i>
+                    <h3>Email Confirmation</h3>
+                    <p>An order confirmation email has been sent to your email address.</p>
+                </div>
+                <div class="step-card">
+                    <i class="fas fa-box-open"></i>
+                    <h3>Preparation Process</h3>
+                    <p>Your products are being packed carefully and prepared for shipment.</p>
+                </div>
+                <div class="step-card">
+                    <i class="fas fa-shipping-fast"></i>
+                    <h3>Shipping Process</h3>
+                    <p>You will be notified via SMS when your products are shipped.</p>
+                </div>
+                <div class="step-card">
+                    <i class="fas fa-star"></i>
+                    <h3>Review</h3>
+                    <p>You can share your experience after receiving your products.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+}
